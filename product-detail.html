@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Trang Phục - THĐ FASHION</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container navbar">
+        <a
+          href="index.html"
+          class="logo"
+          style="display: inline-flex; align-items: center; gap: 8px"
+        >
+          <img
+            src="images/logo-thd-fashion.jpg"
+            alt="THĐ FASHION"
+            style="
+              height: 36px;
+              width: auto;
+              object-fit: contain;
+              display: block;
+            "
+          />
+          <span>THĐ FASHION</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="collection.html">Bộ sưu tập</a></li>
+          <li>
+            <a href="product-detail.html?id=1" class="active"
+              >Chi tiết sản phẩm</a
+            >
+          </li>
+          <li>
+            <a href="cart.html">Giỏ hàng <span class="cart-badge">0</span></a>
+          </li>
+          <li><a href="checkout.html">Đặt hàng</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="container" id="product-detail-container"></main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-brand">THĐ FASHION</div>
+        <div class="footer-info">
+          <p>Thời trang dành cho phong cách của bạn.</p>
+          <p>Hotline: 0981104361</p>
+          <p>Email: Thdfashion@gmail.com</p>
+        </div>
+        <p class="footer-copy">© 2026 THĐ FASHION</p>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

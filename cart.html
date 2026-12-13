@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giỏ Hàng - THĐ FASHION</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container navbar">
+        <a
+          href="index.html"
+          class="logo"
+          style="display: inline-flex; align-items: center; gap: 8px"
+        >
+          <img
+            src="images/logo-thd-fashion.jpg"
+            alt="THĐ FASHION"
+            style="
+              height: 36px;
+              width: auto;
+              object-fit: contain;
+              display: block;
+            "
+          />
+          <span>THĐ FASHION</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="collection.html">Bộ sưu tập</a></li>
+          <li><a href="product-detail.html?id=1">Chi tiết sản phẩm</a></li>
+          <li>
+            <a href="cart.html" class="active"
+              >Giỏ hàng <span class="cart-badge">0</span></a
+            >
+          </li>
+          <li><a href="checkout.html">Đặt hàng</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="container">
+      <div
+        id="empty-cart-msg"
+        class="card-panel"
+        style="text-align: center; padding: 50px; display: none"
+      >
+        <p style="font-size: 18px; margin-bottom: 15px">
+          Giỏ hàng của bạn đang trống!
+        </p>
+        <a href="collection.html" class="btn btn-primary">Đi mua sắm ngay</a>
+      </div>
+
+      <div id="cart-content" class="card-panel">
+        <h2 style="margin-bottom: 15px; color: #ee4d2d">GIỎ HÀNG CỦA BẠN</h2>
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th>Phân loại (Màu / Cỡ)</th>
+              <th>Đơn giá</th>
+              <th>Số lượng</th>
+              <th>Số tiền</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="cart-items-body"></tbody>
+        </table>
+
+        <div
+          style="
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+          "
+        >
+          <div>
+            <label style="font-weight: 600; display: block; margin-bottom: 6px"
+              >🎫 Mã giảm giá (Voucher):</label
+            >
+            <div class="voucher-box">
+              <input
+                type="text"
+                id="voucher-input"
+                placeholder="Nhập SALE10, GIAM20K..."
+              />
+              <button
+                type="button"
+                id="apply-voucher-btn"
+                class="btn btn-outline"
+              >
+                Áp dụng
+              </button>
+            </div>
+            <p style="font-size: 12px; color: #757575">
+              Mã gợi ý: <b>SALE10</b> (-10%), <b>GIAM20K</b> (-20.000đ),
+              <b>SINHVIEN</b> (-15%)
+            </p>
+            <div
+              id="voucher-status"
+              style="margin-top: 6px; font-size: 13px"
+            ></div>
+          </div>
+
+          <div style="text-align: right; min-width: 260px">
+            <p>Tạm tính: <b id="cart-subtotal">0đ</b></p>
+            <p style="margin: 6px 0; color: green">
+              Giảm giá voucher: <b id="cart-discount">-0đ</b>
+            </p>
+            <p style="font-size: 20px; margin: 10px 0">
+              Tổng thanh toán: <b id="cart-total" style="color: #ee4d2d">0đ</b>
+            </p>
+            <a
+              href="checkout.html"
+              class="btn btn-primary"
+              style="width: 100%; padding: 12px"
+              >Tiến Hành Đặt Hàng</a
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-brand">THĐ FASHION</div>
+        <div class="footer-info">
+          <p>Thời trang dành cho phong cách của bạn.</p>
+          <p>Hotline: 0981104361</p>
+          <p>Email: Thdfashion@gmail.com</p>
+        </div>
+        <p class="footer-copy">© 2026 THĐ FASHION</p>
+      </div>
+    </footer>
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
