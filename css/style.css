@@ -1051,3 +1051,64 @@ section.promo-new-customer a.btn-promo {
 .order-item-total b {
   color: var(--primary);
 }
+.auth-account-card {
+  max-width: 480px;
+}
+
+.account-dialog-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 14px;
+}
+
+.account-dialog-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.account-dialog-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.account-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.account-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #fafafa;
+  color: var(--text-dark);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-action-btn.active {
+  background: #fff5f1;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.account-action-btn.reset-btn:hover {
+  background: #fff0f0;
+  border-color: #d0011b;
+  color: #d0011b;
+}
+
+.account-dialog-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
