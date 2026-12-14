@@ -1112,3 +1112,72 @@ section.promo-new-customer a.btn-promo {
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
+.confirm-overlay {
+  z-index: 10005;
+}
+
+.confirm-card {
+  max-width: 380px;
+  text-align: center;
+}
+
+.confirm-badge {
+  display: inline-block;
+  background: #fff0eb;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.confirm-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.confirm-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.confirm-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.confirm-btn-cancel {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.confirm-btn-cancel:hover {
+  background: #f5f5f5;
+}
+
+.confirm-btn-ok {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.confirm-btn-ok:hover {
+  background: var(--primary-hover);
+}
