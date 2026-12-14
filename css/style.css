@@ -21,6 +21,7 @@ body {
   background-color: var(--bg-gray);
   color: var(--text-dark);
   line-height: 1.5;
+  overflow-x: clip;
 }
 
 a {
@@ -489,59 +490,9 @@ footer {
   color: #f3f3f3;
 }
 
-/* --- RESPONSIVE (Tablet & Mobile) --- */
-@media (max-width: 992px) {
-  .product-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .detail-box {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .navbar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 0;
-  }
-  .nav-links {
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    width: 100%;
-  }
-  .nav-links a {
-    font-size: 13px;
-    padding: 5px 8px;
-  }
-  #checkout-wrapper > div {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .product-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .hero-banner {
-    padding: 20px;
-  }
-  .hero-banner h1 {
-    font-size: 22px;
-  }
-  .hero-banner .discount-highlight {
-    font-size: 32px;
-  }
-  .cart-table th:nth-child(2),
-  .cart-table td:nth-child(2) {
-    display: none;
-  }
-}
 section.promo-new-customer {
   display: block !important;
-  background-color: #fdede8 !important;
+  background-color: #ff7a45 !important;
   text-align: center !important;
   padding: 40px 24px !important;
   margin: 25px 0 35px !important;
@@ -550,7 +501,7 @@ section.promo-new-customer {
 }
 
 section.promo-new-customer h2 {
-  color: #ef4426 !important;
+  color: #ffffff !important;
   font-size: 24px !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
@@ -559,18 +510,14 @@ section.promo-new-customer h2 {
   letter-spacing: 0.5px !important;
 }
 
-section.promo-new-customer {
-  background-color: #ff7a45 !important;
-}
-section.promo-new-customer h2 {
-  color: #ffffff !important;
-}
 section.promo-new-customer p {
   color: #fff7e6 !important;
 }
+
 section.promo-new-customer p b {
   color: #fff200 !important;
 }
+
 section.promo-new-customer a.btn-promo {
   color: #ffffff !important;
   font-weight: 900 !important;
@@ -670,26 +617,103 @@ section.promo-new-customer a.btn-promo {
 .toast-close:hover {
   color: #ffffff;
 }
-/* Giữ bố cục ngang cân đối trên mọi màn hình */
-body {
-  min-width: 1200px;
+
+/* --- RESPONSIVE (Tablet & Mobile 2 cột cân đối như Shopee) --- */
+@media (max-width: 992px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .detail-box {
+    grid-template-columns: 1fr;
+  }
 }
 
-header .navbar {
-  flex-wrap: nowrap !important;
-  flex-direction: row !important;
-  align-items: center !important;
-}
+@media (max-width: 768px) {
+  .container {
+    padding: 0 8px !important;
+  }
 
-header .nav-links {
-  flex-wrap: nowrap !important;
-  flex-direction: row !important;
-}
+  header .navbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 10px 0 !important;
+  }
 
-.product-grid {
-  grid-template-columns: repeat(4, 1fr) !important;
-}
+  header .nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+    width: 100% !important;
+  }
 
-.detail-box {
-  grid-template-columns: 420px 1fr !important;
-}
+  header .nav-links a {
+    font-size: 12.5px !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+  }
+
+  .hero-banner {
+    padding: 18px 14px !important;
+    margin: 10px 0 !important;
+  }
+
+  .hero-banner h1 {
+    font-size: 20px !important;
+  }
+
+  .hero-banner .discount-highlight {
+    font-size: 28px !important;
+  }
+
+  .section-header {
+    padding: 10px 12px !important;
+    margin-bottom: 10px !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  .section-header h2 {
+    font-size: 14px !important;
+    white-space: nowrap !important;
+  }
+
+  .section-header a {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .product-card {
+    width: 100% !important;
+    border-radius: 6px !important;
+  }
+
+  .product-info {
+    padding: 8px !important;
+  }
+
+  .product-title {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    height: 34px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .price-current {
+    font-size: 14px !important;
+  }
+
+  .price-old,
+  .meta-row {
+    font-size: 11px !important;
+  }
+
+  .detail-box,
+  #checkout-wrapper
