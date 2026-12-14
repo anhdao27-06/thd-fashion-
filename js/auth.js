@@ -3,6 +3,21 @@
   const USERS_KEY = "thd_users_db";
   const CURRENT_USER_KEY = "thd_current_user";
 
+  const EYE_OPEN_SVG = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  `;
+
+  const EYE_OFF_SVG = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>
+  `;
+
   function getUsers() {
     try {
       return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
@@ -65,7 +80,10 @@
               </div>
               <div class="form-group">
                 <label>Mật khẩu</label>
-                <input type="password" id="login-password" placeholder="Nhập mật khẩu..." required>
+                <div class="password-input-wrap">
+                  <input type="password" id="login-password" placeholder="Nhập mật khẩu..." required>
+                  <button type="button" class="toggle-password-btn" data-target="login-password" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">${EYE_OPEN_SVG}</button>
+                </div>
               </div>
               <span class="error-msg" id="login-error"></span>
               <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Đăng nhập</button>
@@ -75,15 +93,25 @@
             <form id="thd-register-form" class="auth-form" style="display:none;">
               <div class="form-group">
                 <label>Họ và tên</label>
-                <input type="text" id="reg-name" placeholder="Ví dụ: Nguyễn Văn A" required>
+                <input type="text" id="reg-name" placeholder="Ví dụ: Nguyễn Minh Anh" required>
               </div>
               <div class="form-group">
                 <label>Số điện thoại hoặc Email</label>
                 <input type="text" id="reg-identity" placeholder="Nhập SĐT hoặc Email..." required>
               </div>
               <div class="form-group">
-                <label>Mật khẩu (từ 6 ký tự)</label>
-                <input type="password" id="reg-password" placeholder="Tạo mật khẩu..." required>
+                <label>Mật khẩu</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="reg-password" placeholder="Tối thiểu 6 ký tự" required>
+                  <button type="button" class="toggle-password-btn" data-target="reg-password" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">${EYE_OPEN_SVG}</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Xác nhận mật khẩu</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="reg-confirm-password" placeholder="Nhập lại mật khẩu" required>
+                  <button type="button" class="toggle-password-btn" data-target="reg-confirm-password" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">${EYE_OPEN_SVG}</button>
+                </div>
               </div>
               <span class="error-msg" id="reg-error"></span>
               <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Tạo tài khoản</button>
@@ -96,6 +124,17 @@
 
     renderAuthNav();
     bindAuthEvents();
+  }
+
+  function resetPasswordVisibility() {
+    document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
+      const inputId = btn.dataset.target;
+      const inputEl = document.getElementById(inputId);
+      if (inputEl) {
+        inputEl.type = "password";
+      }
+      btn.innerHTML = EYE_OPEN_SVG;
+    });
   }
 
   function renderAuthNav() {
@@ -131,6 +170,7 @@
     const notice = document.getElementById("auth-notice-msg");
     if (!modal) return;
 
+    resetPasswordVisibility();
     switchAuthTab(tab);
     if (noticeText) {
       notice.textContent = noticeText;
@@ -144,6 +184,7 @@
   function closeAuthModal() {
     const modal = document.getElementById("thd-auth-modal");
     if (modal) modal.style.display = "none";
+    resetPasswordVisibility();
   }
 
   function switchAuthTab(tab) {
@@ -160,6 +201,17 @@
 
   function bindAuthEvents() {
     document.addEventListener("click", function (e) {
+      const toggleBtn = e.target.closest(".toggle-password-btn");
+      if (toggleBtn) {
+        const inputEl = document.getElementById(toggleBtn.dataset.target);
+        if (inputEl) {
+          const isHidden = inputEl.type === "password";
+          inputEl.type = isHidden ? "text" : "password";
+          toggleBtn.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+        }
+        return;
+      }
+
       if (e.target.closest("#open-login-btn")) {
         window.openAuthModal("login");
       } else if (e.target.closest("#open-register-btn")) {
@@ -170,6 +222,7 @@
       ) {
         closeAuthModal();
       } else if (e.target.classList.contains("auth-tab")) {
+        resetPasswordVisibility();
         switchAuthTab(e.target.dataset.tab);
       } else if (e.target.id === "btn-logout") {
         setCurrentUser(null);
@@ -191,6 +244,9 @@
           .value.trim()
           .toLowerCase();
         const password = document.getElementById("reg-password").value;
+        const confirmPassword = document.getElementById(
+          "reg-confirm-password",
+        ).value;
         const errEl = document.getElementById("reg-error");
 
         if (name.length < 2) {
@@ -199,6 +255,10 @@
         }
         if (password.length < 6) {
           errEl.textContent = "Mật khẩu phải có ít nhất 6 ký tự.";
+          return;
+        }
+        if (password !== confirmPassword) {
+          errEl.textContent = "Mật khẩu xác nhận không khớp!";
           return;
         }
 
@@ -212,6 +272,7 @@
         users.push(newUser);
         saveUsers(users);
         setCurrentUser({ name, identity });
+        regForm.reset();
         closeAuthModal();
         renderAuthNav();
         autoFillCheckoutInfo();
@@ -241,6 +302,7 @@
         }
 
         setCurrentUser({ name: found.name, identity: found.identity });
+        loginForm.reset();
         closeAuthModal();
         renderAuthNav();
         autoFillCheckoutInfo();
@@ -276,7 +338,6 @@
 
   // 2. CHẶN MUA HÀNG / THÊM GIỎ / ĐẶT HÀNG KHI CHƯA ĐĂNG NHẬP & KIỂM TRA SĐT
   function protectPurchaseActions() {
-    // Chặn click vào các nút Thêm vào giỏ, Mua ngay, Thanh toán, Đặt hàng
     document.addEventListener(
       "click",
       function (e) {
@@ -308,7 +369,6 @@
       true,
     );
 
-    // Chặn gửi form đặt hàng ở checkout.html nếu chưa đăng nhập hoặc SĐT sai định dạng
     document.addEventListener(
       "submit",
       function (e) {
@@ -349,7 +409,6 @@
       true,
     );
 
-    // Nếu người dùng gõ thẳng link checkout.html khi chưa đăng nhập
     if (
       window.location.pathname.includes("checkout.html") &&
       !getCurrentUser()
