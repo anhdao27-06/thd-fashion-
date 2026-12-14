@@ -1,7 +1,8 @@
-/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP & CHẶN MUA HÀNG KHI CHƯA ĐĂNG NHẬP --- */
+/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP, LỊCH SỬ ĐƠN HÀNG, RESET DEMO & CHẶN MUA HÀNG --- */
 (function () {
   const USERS_KEY = "thd_users_db";
   const CURRENT_USER_KEY = "thd_current_user";
+  const ORDERS_KEY = "thd_orders_history";
 
   const EYE_OPEN_SVG = `
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -46,12 +47,35 @@
     }
   }
 
+  function getOrders() {
+    try {
+      return JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveOrders(orders) {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  }
+
+  function formatVND(amount) {
+    const num = Number(amount) || 0;
+    return num.toLocaleString("vi-VN") + "đ";
+  }
+
+  function parseCurrencyNumber(text) {
+    if (!text) return 0;
+    const digits = String(text).replace(/[^\d]/g, "");
+    return Number(digits) || 0;
+  }
+
   function isValidVietnamesePhone(phone) {
     const cleaned = (phone || "").replace(/[\s.-]/g, "");
     return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned);
   }
 
-  // 1. Tạo giao diện nút trên Navbar & Modal Đăng nhập / Đăng ký
+  // 1. Khởi tạo Navbar & Modals
   function initAuthUI() {
     const navLinks = document.querySelector(".nav-links");
     if (navLinks && !document.getElementById("auth-nav-area")) {
@@ -118,6 +142,15 @@
             </form>
           </div>
         </div>
+
+        <!-- Modal Lịch sử đơn hàng -->
+        <div id="thd-orders-modal" class="auth-modal-overlay" style="display:none;">
+          <div class="auth-modal-card auth-orders-card">
+            <button type="button" class="auth-modal-close" id="close-orders-modal">&times;</button>
+            <h3 style="color: var(--primary); margin-bottom: 14px;">🧾 LỊCH SỬ ĐƠN HÀNG</h3>
+            <div id="thd-orders-list" class="orders-list-box"></div>
+          </div>
+        </div>
       `;
       document.body.insertAdjacentHTML("beforeend", modalHTML);
     }
@@ -128,8 +161,7 @@
 
   function resetPasswordVisibility() {
     document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
-      const inputId = btn.dataset.target;
-      const inputEl = document.getElementById(inputId);
+      const inputEl = document.getElementById(btn.dataset.target);
       if (inputEl) {
         inputEl.type = "password";
       }
@@ -144,9 +176,30 @@
 
     if (user) {
       box.innerHTML = `
-        <div class="auth-user-logged">
-          <span class="auth-user-name">👤 ${user.name}</span>
-          <button type="button" id="btn-logout" class="btn-auth-logout">Đăng xuất</button>
+        <div class="auth-user-dropdown-wrap">
+          <button type="button" id="btn-user-menu-toggle" class="auth-user-logged" aria-expanded="false">
+            <span class="auth-user-name">👤 ${user.name}</span>
+            <span class="auth-caret">▾</span>
+          </button>
+          <div id="thd-user-dropdown" class="auth-dropdown-menu" style="display:none;">
+            <div class="auth-dropdown-header">
+              <div class="auth-dropdown-name">${user.name}</div>
+              <div class="auth-dropdown-sub">${user.identity}</div>
+            </div>
+            <button type="button" id="menu-order-history" class="auth-dropdown-item">
+              <span>🧾</span>
+              <span>Lịch sử đơn hàng</span>
+            </button>
+            <button type="button" id="menu-reset-demo" class="auth-dropdown-item">
+              <span>🔄</span>
+              <span>Reset dữ liệu Demo</span>
+            </button>
+            <div class="auth-dropdown-divider"></div>
+            <button type="button" id="btn-logout" class="auth-dropdown-item danger">
+              <span>↪</span>
+              <span>Đăng xuất</span>
+            </button>
+          </div>
         </div>
       `;
     } else {
@@ -165,11 +218,94 @@
     }
   }
 
+  function closeUserDropdown() {
+    const menu = document.getElementById("thd-user-dropdown");
+    const toggle = document.getElementById("btn-user-menu-toggle");
+    if (menu) menu.style.display = "none";
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function renderOrderHistoryModal() {
+    const listEl = document.getElementById("thd-orders-list");
+    const modal = document.getElementById("thd-orders-modal");
+    const user = getCurrentUser();
+    if (!listEl || !modal) return;
+
+    if (!user) {
+      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập để xem lịch sử đơn hàng.");
+      return;
+    }
+
+    const userOrders = getOrders().filter((o) => o.ownerIdentity === user.identity);
+
+    if (userOrders.length === 0) {
+      listEl.innerHTML = `
+        <div style="text-align:center; padding: 24px 12px; color: #757575;">
+          <p style="margin-bottom: 12px;">Bạn chưa có đơn hàng nào trong dữ liệu hiện tại.</p>
+          <a href="collection.html" class="btn btn-primary">Khám phá bộ sưu tập</a>
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = userOrders
+        .slice()
+        .reverse()
+        .map(
+          (order) => `
+          <div class="order-history-item">
+            <div class="order-item-top">
+              <b>Mã đơn: ${order.code}</b>
+              <span class="order-status-badge">${order.status || "Đã đặt (Demo)"}</span>
+            </div>
+            <div class="order-item-meta">Ngày đặt: ${order.createdAt} • Thanh toán: ${order.paymentMethod || "COD"}</div>
+            <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
+            <div class="order-item-meta">Địa chỉ: ${order.address}</div>
+            <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
+          </div>
+        `,
+        )
+        .join("");
+    }
+
+    modal.style.display = "flex";
+  }
+
+  function resetDemoData() {
+    const confirmed = window.confirm(
+      "Reset dữ liệu Demo sẽ xóa giỏ hàng, mã voucher đang chọn và lịch sử đơn hàng lưu trên trình duyệt. Bạn có chắc muốn tiếp tục?",
+    );
+    if (!confirmed) return;
+
+    const keysToRemove = [
+      ORDERS_KEY,
+      "thd_cart",
+      "cart",
+      "thd_voucher",
+      "appliedVoucher",
+      "selectedVoucher",
+    ];
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+    // Xóa các key phụ liên quan giỏ hàng/voucher nếu có
+    Object.keys(localStorage).forEach((key) => {
+      if (
+        key.toLowerCase().includes("cart") ||
+        key.toLowerCase().includes("voucher") ||
+        key.toLowerCase().includes("order")
+      ) {
+        localStorage.removeItem(key);
+      }
+    });
+
+    closeUserDropdown();
+    window.location.reload();
+  }
+
   window.openAuthModal = function (tab = "login", noticeText = "") {
     const modal = document.getElementById("thd-auth-modal");
     const notice = document.getElementById("auth-notice-msg");
     if (!modal) return;
 
+    closeUserDropdown();
     resetPasswordVisibility();
     switchAuthTab(tab);
     if (noticeText) {
@@ -185,6 +321,11 @@
     const modal = document.getElementById("thd-auth-modal");
     if (modal) modal.style.display = "none";
     resetPasswordVisibility();
+  }
+
+  function closeOrdersModal() {
+    const modal = document.getElementById("thd-orders-modal");
+    if (modal) modal.style.display = "none";
   }
 
   function switchAuthTab(tab) {
@@ -212,6 +353,36 @@
         return;
       }
 
+      if (e.target.closest("#btn-user-menu-toggle")) {
+        const menu = document.getElementById("thd-user-dropdown");
+        const toggle = document.getElementById("btn-user-menu-toggle");
+        if (menu) {
+          const isOpen = menu.style.display === "block";
+          menu.style.display = isOpen ? "none" : "block";
+          if (toggle) toggle.setAttribute("aria-expanded", String(!isOpen));
+        }
+        return;
+      }
+
+      if (e.target.closest("#menu-order-history")) {
+        closeUserDropdown();
+        renderOrderHistoryModal();
+        return;
+      }
+
+      if (e.target.closest("#menu-reset-demo")) {
+        resetDemoData();
+        return;
+      }
+
+      if (
+        e.target.id === "close-orders-modal" ||
+        e.target.id === "thd-orders-modal"
+      ) {
+        closeOrdersModal();
+        return;
+      }
+
       if (e.target.closest("#open-login-btn")) {
         window.openAuthModal("login");
       } else if (e.target.closest("#open-register-btn")) {
@@ -225,11 +396,14 @@
         resetPasswordVisibility();
         switchAuthTab(e.target.dataset.tab);
       } else if (e.target.id === "btn-logout") {
+        closeUserDropdown();
         setCurrentUser(null);
         renderAuthNav();
         if (window.location.pathname.includes("checkout.html")) {
           window.location.href = "index.html";
         }
+      } else if (!e.target.closest(".auth-user-dropdown-wrap")) {
+        closeUserDropdown();
       }
     });
 
@@ -310,19 +484,15 @@
     }
   }
 
-  // Tự điền tên vào form đặt hàng nếu có
   function autoFillCheckoutInfo() {
     const user = getCurrentUser();
     if (!user) return;
-    const nameInput = document.querySelector(
-      '#checkout-form input[type="text"], #customer-name',
-    );
+    const nameInput = document.getElementById("cus-name");
     if (nameInput && !nameInput.value) {
       nameInput.value = user.name;
     }
   }
 
-  // Lọc chữ cái khi gõ số điện thoại ở trang đặt hàng
   function bindPhoneInputFilter() {
     const phoneInput = document.getElementById("cus-phone");
     if (!phoneInput) return;
@@ -336,7 +506,40 @@
     });
   }
 
-  // 2. CHẶN MUA HÀNG / THÊM GIỎ / ĐẶT HÀNG KHI CHƯA ĐĂNG NHẬP & KIỂM TRA SĐT
+  function recordOrderFromCheckout() {
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const nameEl = document.getElementById("cus-name");
+    const phoneEl = document.getElementById("cus-phone");
+    const addressEl = document.getElementById("cus-address");
+    const paymentEl = document.getElementById("payment-method");
+    const totalEl = document.getElementById("checkout-total");
+
+    const customerName = (nameEl && nameEl.value.trim()) || user.name;
+    const phone = (phoneEl && phoneEl.value.trim()) || "";
+    const address = (addressEl && addressEl.value.trim()) || "";
+    const paymentMethod = paymentEl ? paymentEl.value : "COD";
+    const total = parseCurrencyNumber(totalEl && totalEl.textContent);
+
+    const order = {
+      code: "THD" + String(Date.now()).slice(-6),
+      ownerIdentity: user.identity,
+      customerName,
+      phone,
+      address,
+      paymentMethod,
+      total,
+      status: "Đã tạo đơn (Demo)",
+      createdAt: new Date().toLocaleString("vi-VN"),
+    };
+
+    const orders = getOrders();
+    orders.push(order);
+    saveOrders(orders);
+  }
+
+  // 2. CHẶN MUA HÀNG KHI CHƯA ĐĂNG NHẬP, KIỂM TRA SĐT & LƯU ĐƠN VÀO LỊCH SỬ
   function protectPurchaseActions() {
     document.addEventListener(
       "click",
@@ -401,9 +604,11 @@
                 "Số điện thoại không hợp lệ (chỉ nhập chữ số, 10 số bắt đầu bằng 0 hoặc +84).";
             }
             if (phoneInput) phoneInput.focus();
-          } else if (errPhone) {
-            errPhone.textContent = "";
+            return;
           }
+
+          if (errPhone) errPhone.textContent = "";
+          recordOrderFromCheckout();
         }
       },
       true,
