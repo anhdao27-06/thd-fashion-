@@ -1,4 +1,4 @@
-/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP, LỊCH SỬ ĐƠN HÀNG, RESET DEMO & CHẶN MUA HÀNG --- */
+/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP, HỘP THOẠI TÀI KHOẢN, LỊCH SỬ ĐƠN HÀNG & RESET DỮ LIỆU --- */
 (function () {
   const USERS_KEY = "thd_users_db";
   const CURRENT_USER_KEY = "thd_current_user";
@@ -75,7 +75,6 @@
     return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned);
   }
 
-  // 1. Khởi tạo Navbar & Modals
   function initAuthUI() {
     const navLinks = document.querySelector(".nav-links");
     if (navLinks && !document.getElementById("auth-nav-area")) {
@@ -143,12 +142,31 @@
           </div>
         </div>
 
-        <!-- Modal Lịch sử đơn hàng -->
-        <div id="thd-orders-modal" class="auth-modal-overlay" style="display:none;">
-          <div class="auth-modal-card auth-orders-card">
-            <button type="button" class="auth-modal-close" id="close-orders-modal">&times;</button>
-            <h3 style="color: var(--primary); margin-bottom: 14px;">🧾 LỊCH SỬ ĐƠN HÀNG</h3>
-            <div id="thd-orders-list" class="orders-list-box"></div>
+        <!-- Hộp thoại Tài khoản (Lịch sử đơn hàng & Reset dữ liệu) -->
+        <div id="thd-account-dialog" class="auth-modal-overlay" style="display:none;">
+          <div class="auth-modal-card auth-account-card">
+            <button type="button" class="auth-modal-close" id="close-account-dialog">&times;</button>
+            <div class="account-dialog-header">
+              <div class="account-dialog-title" id="account-dialog-name">Tài khoản</div>
+              <div class="account-dialog-sub" id="account-dialog-identity"></div>
+            </div>
+
+            <div class="account-dialog-actions">
+              <button type="button" id="dialog-btn-orders" class="account-action-btn active">
+                <span>🧾</span>
+                <span>Lịch sử đơn hàng</span>
+              </button>
+              <button type="button" id="dialog-btn-reset" class="account-action-btn reset-btn">
+                <span>🔄</span>
+                <span>Reset dữ liệu</span>
+              </button>
+            </div>
+
+            <div id="account-orders-panel" class="orders-list-box"></div>
+
+            <div class="account-dialog-footer">
+              <button type="button" id="dialog-btn-logout" class="btn btn-outline" style="width:100%;">Đăng xuất</button>
+            </div>
           </div>
         </div>
       `;
@@ -176,31 +194,9 @@
 
     if (user) {
       box.innerHTML = `
-        <div class="auth-user-dropdown-wrap">
-          <button type="button" id="btn-user-menu-toggle" class="auth-user-logged" aria-expanded="false">
-            <span class="auth-user-name">👤 ${user.name}</span>
-            <span class="auth-caret">▾</span>
-          </button>
-          <div id="thd-user-dropdown" class="auth-dropdown-menu" style="display:none;">
-            <div class="auth-dropdown-header">
-              <div class="auth-dropdown-name">${user.name}</div>
-              <div class="auth-dropdown-sub">${user.identity}</div>
-            </div>
-            <button type="button" id="menu-order-history" class="auth-dropdown-item">
-              <span>🧾</span>
-              <span>Lịch sử đơn hàng</span>
-            </button>
-            <button type="button" id="menu-reset-demo" class="auth-dropdown-item">
-              <span>🔄</span>
-              <span>Reset dữ liệu Demo</span>
-            </button>
-            <div class="auth-dropdown-divider"></div>
-            <button type="button" id="btn-logout" class="auth-dropdown-item danger">
-              <span>↪</span>
-              <span>Đăng xuất</span>
-            </button>
-          </div>
-        </div>
+        <button type="button" id="btn-open-account-dialog" class="auth-user-logged">
+          <span class="auth-user-name">👤 ${user.name}</span>
+        </button>
       `;
     } else {
       box.innerHTML = `
@@ -218,85 +214,128 @@
     }
   }
 
-  function closeUserDropdown() {
-    const menu = document.getElementById("thd-user-dropdown");
-    const toggle = document.getElementById("btn-user-menu-toggle");
-    if (menu) menu.style.display = "none";
-    if (toggle) toggle.setAttribute("aria-expanded", "false");
-  }
-
-  function renderOrderHistoryModal() {
-    const listEl = document.getElementById("thd-orders-list");
-    const modal = document.getElementById("thd-orders-modal");
+  function renderOrdersInsideDialog() {
+    const panel = document.getElementById("account-orders-panel");
     const user = getCurrentUser();
-    if (!listEl || !modal) return;
+    if (!panel) return;
 
     if (!user) {
-      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập để xem lịch sử đơn hàng.");
+      panel.innerHTML = `<p style="text-align:center; color:#757575; padding:16px;">Vui lòng đăng nhập để xem đơn hàng.</p>`;
       return;
     }
 
     const userOrders = getOrders().filter((o) => o.ownerIdentity === user.identity);
 
     if (userOrders.length === 0) {
-      listEl.innerHTML = `
-        <div style="text-align:center; padding: 24px 12px; color: #757575;">
-          <p style="margin-bottom: 12px;">Bạn chưa có đơn hàng nào trong dữ liệu hiện tại.</p>
-          <a href="collection.html" class="btn btn-primary">Khám phá bộ sưu tập</a>
+      panel.innerHTML = `
+        <div style="text-align:center; padding: 20px 10px; color: #757575;">
+          <p style="margin-bottom: 12px;">Chưa có đơn hàng nào được ghi nhận.</p>
+          <a href="collection.html" class="btn btn-primary">Đi mua sắm</a>
         </div>
       `;
-    } else {
-      listEl.innerHTML = userOrders
-        .slice()
-        .reverse()
-        .map(
-          (order) => `
-          <div class="order-history-item">
-            <div class="order-item-top">
-              <b>Mã đơn: ${order.code}</b>
-              <span class="order-status-badge">${order.status || "Đã đặt (Demo)"}</span>
-            </div>
-            <div class="order-item-meta">Ngày đặt: ${order.createdAt} • Thanh toán: ${order.paymentMethod || "COD"}</div>
-            <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
-            <div class="order-item-meta">Địa chỉ: ${order.address}</div>
-            <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
-          </div>
-        `,
-        )
-        .join("");
+      return;
     }
 
-    modal.style.display = "flex";
+    panel.innerHTML = userOrders
+      .slice()
+      .reverse()
+      .map(
+        (order) => `
+        <div class="order-history-item">
+          <div class="order-item-top">
+            <b>Mã đơn: ${order.code}</b>
+            <span class="order-status-badge">${order.status || "Đã đặt"}</span>
+          </div>
+          <div class="order-item-meta">Thời gian: ${order.createdAt} • PT: ${order.paymentMethod || "COD"}</div>
+          <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
+          <div class="order-item-meta">Địa chỉ: ${order.address}</div>
+          <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
+        </div>
+      `,
+      )
+      .join("");
   }
 
-  function resetDemoData() {
-    const confirmed = window.confirm(
-      "Reset dữ liệu Demo sẽ xóa giỏ hàng, mã voucher đang chọn và lịch sử đơn hàng lưu trên trình duyệt. Bạn có chắc muốn tiếp tục?",
-    );
-    if (!confirmed) return;
+  function openAccountDialog() {
+    const user = getCurrentUser();
+    const dialog = document.getElementById("thd-account-dialog");
+    if (!dialog) return;
 
-    const keysToRemove = [
-      ORDERS_KEY,
-      "thd_cart",
-      "cart",
-      "thd_voucher",
-      "appliedVoucher",
-      "selectedVoucher",
-    ];
-    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    if (!user) {
+      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập tài khoản trước.");
+      return;
+    }
 
-    // Xóa các key phụ liên quan giỏ hàng/voucher nếu có
+    const nameEl = document.getElementById("account-dialog-name");
+    const idEl = document.getElementById("account-dialog-identity");
+    if (nameEl) nameEl.textContent = user.name;
+    if (idEl) idEl.textContent = user.identity;
+
+    renderOrdersInsideDialog();
+    dialog.style.display = "flex";
+  }
+
+  function closeAccountDialog() {
+    const dialog = document.getElementById("thd-account-dialog");
+    if (dialog) dialog.style.display = "none";
+  }
+
+  function clearDisplayedOrderAndCartUI() {
+    // Xóa các key liên quan đơn hàng, giỏ hàng, thao tác đặt hàng và voucher
     Object.keys(localStorage).forEach((key) => {
+      const lower = key.toLowerCase();
       if (
-        key.toLowerCase().includes("cart") ||
-        key.toLowerCase().includes("voucher") ||
-        key.toLowerCase().includes("order")
+        lower.includes("order") ||
+        lower.includes("cart") ||
+        lower.includes("voucher") ||
+        lower.includes("checkout")
       ) {
         localStorage.removeItem(key);
       }
     });
+    sessionStorage.clear();
 
-    closeUserDropdown();
+    // Reset các ô nhập liệu và phần tử hiển thị đơn hàng/giỏ hàng đang có trên trang
+    const checkoutForm = document.getElementById("checkout-form");
+    if (checkoutForm) checkoutForm.reset();
+
+    document.querySelectorAll(".error-msg").forEach((el) => {
+      el.textContent = "";
+    });
+
+    const summaryList = document.getElementById("order-summary-list");
+    if (summaryList) summaryList.innerHTML = "";
+
+    const checkoutDiscount = document.getElementById("checkout-discount");
+    if (checkoutDiscount) checkoutDiscount.textContent = "-0đ";
+
+    const checkoutTotal = document.getElementById("checkout-total");
+    if (checkoutTotal) checkoutTotal.textContent = "0đ";
+
+    const cartBody = document.getElementById("cart-items-body");
+    if (cartBody) cartBody.innerHTML = "";
+
+    document.querySelectorAll(".cart-badge").forEach((badge) => {
+      badge.textContent = "0";
+    });
+
+    const ordersPanel = document.getElementById("account-orders-panel");
+    if (ordersPanel) {
+      ordersPanel.innerHTML = `
+        <div style="text-align:center; padding: 20px 10px; color: #757575;">
+          <p>Đã reset toàn bộ dữ liệu và thao tác đặt hàng.</p>
+        </div>
+      `;
+    }
+  }
+
+  function resetAllOrderData() {
+    const confirmed = window.confirm(
+      "Reset dữ liệu sẽ xóa toàn bộ đơn hàng, giỏ hàng, mã giảm giá và các thao tác đặt hàng đang hiển thị. Bạn có chắc muốn reset?",
+    );
+    if (!confirmed) return;
+
+    clearDisplayedOrderAndCartUI();
     window.location.reload();
   }
 
@@ -305,7 +344,7 @@
     const notice = document.getElementById("auth-notice-msg");
     if (!modal) return;
 
-    closeUserDropdown();
+    closeAccountDialog();
     resetPasswordVisibility();
     switchAuthTab(tab);
     if (noticeText) {
@@ -321,11 +360,6 @@
     const modal = document.getElementById("thd-auth-modal");
     if (modal) modal.style.display = "none";
     resetPasswordVisibility();
-  }
-
-  function closeOrdersModal() {
-    const modal = document.getElementById("thd-orders-modal");
-    if (modal) modal.style.display = "none";
   }
 
   function switchAuthTab(tab) {
@@ -353,33 +387,36 @@
         return;
       }
 
-      if (e.target.closest("#btn-user-menu-toggle")) {
-        const menu = document.getElementById("thd-user-dropdown");
-        const toggle = document.getElementById("btn-user-menu-toggle");
-        if (menu) {
-          const isOpen = menu.style.display === "block";
-          menu.style.display = isOpen ? "none" : "block";
-          if (toggle) toggle.setAttribute("aria-expanded", String(!isOpen));
-        }
-        return;
-      }
-
-      if (e.target.closest("#menu-order-history")) {
-        closeUserDropdown();
-        renderOrderHistoryModal();
-        return;
-      }
-
-      if (e.target.closest("#menu-reset-demo")) {
-        resetDemoData();
+      if (e.target.closest("#btn-open-account-dialog")) {
+        openAccountDialog();
         return;
       }
 
       if (
-        e.target.id === "close-orders-modal" ||
-        e.target.id === "thd-orders-modal"
+        e.target.id === "close-account-dialog" ||
+        e.target.id === "thd-account-dialog"
       ) {
-        closeOrdersModal();
+        closeAccountDialog();
+        return;
+      }
+
+      if (e.target.closest("#dialog-btn-orders")) {
+        renderOrdersInsideDialog();
+        return;
+      }
+
+      if (e.target.closest("#dialog-btn-reset")) {
+        resetAllOrderData();
+        return;
+      }
+
+      if (e.target.closest("#dialog-btn-logout")) {
+        closeAccountDialog();
+        setCurrentUser(null);
+        renderAuthNav();
+        if (window.location.pathname.includes("checkout.html")) {
+          window.location.href = "index.html";
+        }
         return;
       }
 
@@ -395,15 +432,6 @@
       } else if (e.target.classList.contains("auth-tab")) {
         resetPasswordVisibility();
         switchAuthTab(e.target.dataset.tab);
-      } else if (e.target.id === "btn-logout") {
-        closeUserDropdown();
-        setCurrentUser(null);
-        renderAuthNav();
-        if (window.location.pathname.includes("checkout.html")) {
-          window.location.href = "index.html";
-        }
-      } else if (!e.target.closest(".auth-user-dropdown-wrap")) {
-        closeUserDropdown();
       }
     });
 
@@ -530,7 +558,7 @@
       address,
       paymentMethod,
       total,
-      status: "Đã tạo đơn (Demo)",
+      status: "Đã tạo đơn",
       createdAt: new Date().toLocaleString("vi-VN"),
     };
 
@@ -539,7 +567,6 @@
     saveOrders(orders);
   }
 
-  // 2. CHẶN MUA HÀNG KHI CHƯA ĐĂNG NHẬP, KIỂM TRA SĐT & LƯU ĐƠN VÀO LỊCH SỬ
   function protectPurchaseActions() {
     document.addEventListener(
       "click",
