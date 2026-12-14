@@ -670,3 +670,26 @@ section.promo-new-customer a.btn-promo {
 .toast-close:hover {
   color: #ffffff;
 }
+/* Giữ bố cục ngang cân đối trên mọi màn hình */
+body {
+  min-width: 1200px;
+}
+
+header .navbar {
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+header .nav-links {
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+}
+
+.product-grid {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.detail-box {
+  grid-template-columns: 420px 1fr !important;
+}
