@@ -31,6 +31,11 @@
     }
   }
 
+  function isValidVietnamesePhone(phone) {
+    const cleaned = (phone || "").replace(/[\s.-]/g, "");
+    return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned);
+  }
+
   // 1. Tạo giao diện nút trên Navbar & Modal Đăng nhập / Đăng ký
   function initAuthUI() {
     const navLinks = document.querySelector(".nav-links");
@@ -255,7 +260,21 @@
     }
   }
 
-  // 2. CHẶN MUA HÀNG / THÊM GIỎ / ĐẶT HÀNG KHI CHƯA ĐĂNG NHẬP
+  // Lọc chữ cái khi gõ số điện thoại ở trang đặt hàng
+  function bindPhoneInputFilter() {
+    const phoneInput = document.getElementById("cus-phone");
+    if (!phoneInput) return;
+
+    phoneInput.addEventListener("input", function () {
+      this.value = this.value.replace(/(?!^\+)[^\d]/g, "");
+      const errPhone = document.getElementById("err-phone");
+      if (errPhone && isValidVietnamesePhone(this.value)) {
+        errPhone.textContent = "";
+      }
+    });
+  }
+
+  // 2. CHẶN MUA HÀNG / THÊM GIỎ / ĐẶT HÀNG KHI CHƯA ĐĂNG NHẬP & KIỂM TRA SĐT
   function protectPurchaseActions() {
     // Chặn click vào các nút Thêm vào giỏ, Mua ngay, Thanh toán, Đặt hàng
     document.addEventListener(
@@ -289,23 +308,43 @@
       true,
     );
 
-    // Chặn gửi form đặt hàng ở checkout.html nếu chưa đăng nhập
+    // Chặn gửi form đặt hàng ở checkout.html nếu chưa đăng nhập hoặc SĐT sai định dạng
     document.addEventListener(
       "submit",
       function (e) {
-        if (getCurrentUser()) return;
         if (
           e.target.id === "thd-login-form" ||
           e.target.id === "thd-register-form"
         )
           return;
 
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        window.openAuthModal(
-          "login",
-          "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
-        );
+        if (!getCurrentUser()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.openAuthModal(
+            "login",
+            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
+          );
+          return;
+        }
+
+        if (e.target.id === "checkout-form") {
+          const phoneInput = document.getElementById("cus-phone");
+          const errPhone = document.getElementById("err-phone");
+          const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+
+          if (!isValidVietnamesePhone(phoneVal)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (errPhone) {
+              errPhone.textContent =
+                "Số điện thoại không hợp lệ (chỉ nhập chữ số, 10 số bắt đầu bằng 0 hoặc +84).";
+            }
+            if (phoneInput) phoneInput.focus();
+          } else if (errPhone) {
+            errPhone.textContent = "";
+          }
+        }
       },
       true,
     );
@@ -324,6 +363,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     initAuthUI();
+    bindPhoneInputFilter();
     protectPurchaseActions();
     autoFillCheckoutInfo();
   });
