@@ -4,9 +4,20 @@
   const CURRENT_USER_KEY = "thd_current_user";
   const ORDERS_KEY = "thd_orders_history";
 
-  const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+  const EYE_OPEN_SVG = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+  `;
 
-  const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+  const EYE_OFF_SVG = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>
+  `;
 
   function getUsers() {
     try {
@@ -84,6 +95,7 @@
             </div>
             <p id="auth-notice-msg" class="auth-notice" style="display:none;"></p>
 
+            <!-- Form Đăng nhập -->
             <form id="thd-login-form" class="auth-form">
               <div class="form-group">
                 <label>Số điện thoại hoặc Email</label>
@@ -100,6 +112,7 @@
               <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Đăng nhập</button>
             </form>
 
+            <!-- Form Đăng ký -->
             <form id="thd-register-form" class="auth-form" style="display:none;">
               <div class="form-group">
                 <label>Họ và tên</label>
@@ -129,6 +142,7 @@
           </div>
         </div>
 
+        <!-- Hộp thoại Tài khoản (Lịch sử đơn hàng & Reset dữ liệu) -->
         <div id="thd-account-dialog" class="auth-modal-overlay" style="display:none;">
           <div class="auth-modal-card auth-account-card">
             <button type="button" class="auth-modal-close" id="close-account-dialog">&times;</button>
@@ -156,6 +170,7 @@
           </div>
         </div>
 
+        <!-- Hộp thoại xác nhận Reset dữ liệu chuyên nghiệp -->
         <div id="thd-confirm-dialog" class="auth-modal-overlay confirm-overlay" style="display:none;">
           <div class="auth-modal-card confirm-card">
             <div class="confirm-badge">XÁC NHẬN RESET DỮ LIỆU</div>
@@ -251,7 +266,7 @@
           <div class="order-item-meta">Địa chỉ: ${order.address}</div>
           <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
         </div>
-      `
+      `,
       )
       .join("");
   }
@@ -445,6 +460,7 @@
       }
     });
 
+    // Xử lý Đăng ký
     const regForm = document.getElementById("thd-register-form");
     if (regForm) {
       regForm.addEventListener("submit", function (e) {
@@ -456,7 +472,7 @@
           .toLowerCase();
         const password = document.getElementById("reg-password").value;
         const confirmPassword = document.getElementById(
-          "reg-confirm-password"
+          "reg-confirm-password",
         ).value;
         const errEl = document.getElementById("reg-error");
 
@@ -490,6 +506,7 @@
       });
     }
 
+    // Xử lý Đăng nhập
     const loginForm = document.getElementById("thd-login-form");
     if (loginForm) {
       loginForm.addEventListener("submit", function (e) {
@@ -503,7 +520,7 @@
 
         const users = getUsers();
         const found = users.find(
-          (u) => u.identity === identity && u.password === password
+          (u) => u.identity === identity && u.password === password,
         );
 
         if (!found) {
@@ -600,11 +617,11 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!"
+            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!",
           );
         }
       },
-      true
+      true,
     );
 
     document.addEventListener(
@@ -621,7 +638,7 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!"
+            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
           );
           return;
         }
@@ -646,7 +663,7 @@
           recordOrderFromCheckout();
         }
       },
-      true
+      true,
     );
 
     if (
@@ -655,7 +672,7 @@
     ) {
       window.openAuthModal(
         "login",
-        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng."
+        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng.",
       );
     }
   }
@@ -666,4 +683,4 @@
     protectPurchaseActions();
     autoFillCheckoutInfo();
   });
-})();
+})(); e dán nguyên đoạn này vào mà
