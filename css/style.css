@@ -148,7 +148,7 @@ header {
   background: #fbdcd1;
 }
 
-/* --- FILTER & SORT BAR (Giống ảnh mẫu) --- */
+/* --- FILTER & SORT BAR --- */
 .filter-bar {
   background: #ededed;
   padding: 12px 16px;
@@ -184,7 +184,7 @@ header {
   border-color: var(--primary);
 }
 
-/* --- PRODUCT GRID & CARDS (Chuẩn style Shopee 5 cột) --- */
+/* --- PRODUCT GRID & CARDS  --- */
 .section-header {
   background: var(--white);
   padding: 15px 20px;
@@ -618,7 +618,7 @@ section.promo-new-customer a.btn-promo {
   color: #ffffff;
 }
 
-/* --- RESPONSIVE (Tablet & Mobile 2 cột cân đối như Shopee) --- */
+/* --- RESPONSIVE (Tablet & Mobile 2 cột cân đối ) --- */
 @media (max-width: 992px) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -720,6 +720,11 @@ section.promo-new-customer a.btn-promo {
     grid-template-columns: 1fr !important;
     padding: 14px !important;
     gap: 16px !important;
+  }
+
+  .detail-box h1 {
+    font-size: 20px !important;
+    line-height: 1.35 !important;
   }
 
   .cart-table th:nth-child(2),
