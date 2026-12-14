@@ -716,4 +716,14 @@ section.promo-new-customer a.btn-promo {
   }
 
   .detail-box,
-  #checkout-wrapper
+  #checkout-wrapper > div {
+    grid-template-columns: 1fr !important;
+    padding: 14px !important;
+    gap: 16px !important;
+  }
+
+  .cart-table th:nth-child(2),
+  .cart-table td:nth-child(2) {
+    display: none;
+  }
+}
