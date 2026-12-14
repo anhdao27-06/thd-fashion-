@@ -1,23 +1,18 @@
-/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP, HỘP THOẠI TÀI KHOẢN, LỊCH SỬ ĐƠN HÀNG & RESET DỮ LIỆU --- */
+/* --- HỆ THỐNG ĐĂNG KÝ / ĐĂNG NHẬP, MENU TÀI KHOẢN, LỊCH SỬ ĐƠN HÀNG & RESET DỮ LIỆU --- */
 (function () {
   const USERS_KEY = "thd_users_db";
   const CURRENT_USER_KEY = "thd_current_user";
   const ORDERS_KEY = "thd_orders_history";
 
-  const EYE_OPEN_SVG = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-      <circle cx="12" cy="12" r="3"></circle>
-    </svg>
-  `;
+  const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
 
-  const EYE_OFF_SVG = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-      <line x1="1" y1="1" x2="23" y2="23"></line>
-    </svg>
-  `;
+  const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+  const ICON_RECEIPT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>`;
+
+  const ICON_RESET = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>`;
+
+  const ICON_LOGOUT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`;
 
   function getUsers() {
     try {
@@ -95,7 +90,6 @@
             </div>
             <p id="auth-notice-msg" class="auth-notice" style="display:none;"></p>
 
-            <!-- Form Đăng nhập -->
             <form id="thd-login-form" class="auth-form">
               <div class="form-group">
                 <label>Số điện thoại hoặc Email</label>
@@ -112,7 +106,6 @@
               <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Đăng nhập</button>
             </form>
 
-            <!-- Form Đăng ký -->
             <form id="thd-register-form" class="auth-form" style="display:none;">
               <div class="form-group">
                 <label>Họ và tên</label>
@@ -142,35 +135,14 @@
           </div>
         </div>
 
-        <!-- Hộp thoại Tài khoản (Lịch sử đơn hàng & Reset dữ liệu) -->
-        <div id="thd-account-dialog" class="auth-modal-overlay" style="display:none;">
-          <div class="auth-modal-card auth-account-card">
-            <button type="button" class="auth-modal-close" id="close-account-dialog">&times;</button>
-            <div class="account-dialog-header">
-              <div class="account-dialog-title" id="account-dialog-name">Tài khoản</div>
-              <div class="account-dialog-sub" id="account-dialog-identity"></div>
-            </div>
-
-            <div class="account-dialog-actions">
-              <button type="button" id="dialog-btn-orders" class="account-action-btn active">
-                <span>🧾</span>
-                <span>Lịch sử đơn hàng</span>
-              </button>
-              <button type="button" id="dialog-btn-reset" class="account-action-btn reset-btn">
-                <span>🔄</span>
-                <span>Reset dữ liệu</span>
-              </button>
-            </div>
-
-            <div id="account-orders-panel" class="orders-list-box"></div>
-
-            <div class="account-dialog-footer">
-              <button type="button" id="dialog-btn-logout" class="btn btn-outline" style="width:100%;">Đăng xuất</button>
-            </div>
+        <div id="thd-orders-modal" class="auth-modal-overlay" style="display:none;">
+          <div class="auth-modal-card auth-orders-card">
+            <button type="button" class="auth-modal-close" id="close-orders-modal">&times;</button>
+            <h3 style="color: var(--primary); margin-bottom: 14px;">Lịch sử đơn hàng</h3>
+            <div id="thd-orders-list" class="orders-list-box"></div>
           </div>
         </div>
 
-        <!-- Hộp thoại xác nhận Reset dữ liệu chuyên nghiệp -->
         <div id="thd-confirm-dialog" class="auth-modal-overlay confirm-overlay" style="display:none;">
           <div class="auth-modal-card confirm-card">
             <div class="confirm-badge">XÁC NHẬN RESET DỮ LIỆU</div>
@@ -209,9 +181,34 @@
 
     if (user) {
       box.innerHTML = `
-        <button type="button" id="btn-open-account-dialog" class="auth-user-logged">
-          <span class="auth-user-name">👤 ${user.name}</span>
-        </button>
+        <div class="auth-popover-wrap">
+          <button type="button" id="btn-user-popover-toggle" class="auth-user-logged" aria-expanded="false">
+            <span class="auth-user-name">👤 ${user.name}</span>
+          </button>
+          <div id="thd-account-popover" class="account-popover-card" style="display:none;">
+            <div class="account-popover-header">
+              <div class="account-popover-name">${user.name}</div>
+              <div class="account-popover-sub">${user.identity}</div>
+            </div>
+            <div class="account-popover-section">
+              <button type="button" id="popover-btn-orders" class="account-popover-item">
+                ${ICON_RECEIPT}
+                <span>Lịch sử đơn hàng</span>
+              </button>
+              <button type="button" id="popover-btn-reset" class="account-popover-item">
+                ${ICON_RESET}
+                <span>Reset dữ liệu</span>
+              </button>
+            </div>
+            <div class="account-popover-divider"></div>
+            <div class="account-popover-section">
+              <button type="button" id="popover-btn-logout" class="account-popover-item danger">
+                ${ICON_LOGOUT}
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </div>
       `;
     } else {
       box.innerHTML = `
@@ -229,70 +226,60 @@
     }
   }
 
-  function renderOrdersInsideDialog() {
-    const panel = document.getElementById("account-orders-panel");
+  function closeAccountPopover() {
+    const popover = document.getElementById("thd-account-popover");
+    const toggle = document.getElementById("btn-user-popover-toggle");
+    if (popover) popover.style.display = "none";
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function renderOrdersModal() {
+    const listEl = document.getElementById("thd-orders-list");
+    const modal = document.getElementById("thd-orders-modal");
     const user = getCurrentUser();
-    if (!panel) return;
+    if (!listEl || !modal) return;
 
     if (!user) {
-      panel.innerHTML = `<p style="text-align:center; color:#757575; padding:16px;">Vui lòng đăng nhập để xem đơn hàng.</p>`;
+      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập để xem lịch sử đơn hàng.");
       return;
     }
 
     const userOrders = getOrders().filter((o) => o.ownerIdentity === user.identity);
 
     if (userOrders.length === 0) {
-      panel.innerHTML = `
+      listEl.innerHTML = `
         <div style="text-align:center; padding: 20px 10px; color: #757575;">
           <p style="margin-bottom: 12px;">Chưa có đơn hàng nào được ghi nhận.</p>
           <a href="collection.html" class="btn btn-primary">Đi mua sắm</a>
         </div>
       `;
-      return;
-    }
-
-    panel.innerHTML = userOrders
-      .slice()
-      .reverse()
-      .map(
-        (order) => `
-        <div class="order-history-item">
-          <div class="order-item-top">
-            <b>Mã đơn: ${order.code}</b>
-            <span class="order-status-badge">${order.status || "Đã đặt"}</span>
+    } else {
+      listEl.innerHTML = userOrders
+        .slice()
+        .reverse()
+        .map(
+          (order) => `
+          <div class="order-history-item">
+            <div class="order-item-top">
+              <b>Mã đơn: ${order.code}</b>
+              <span class="order-status-badge">${order.status || "Đã đặt"}</span>
+            </div>
+            <div class="order-item-meta">Thời gian: ${order.createdAt} • PT: ${order.paymentMethod || "COD"}</div>
+            <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
+            <div class="order-item-meta">Địa chỉ: ${order.address}</div>
+            <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
           </div>
-          <div class="order-item-meta">Thời gian: ${order.createdAt} • PT: ${order.paymentMethod || "COD"}</div>
-          <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
-          <div class="order-item-meta">Địa chỉ: ${order.address}</div>
-          <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
-        </div>
-      `,
-      )
-      .join("");
-  }
-
-  function openAccountDialog() {
-    const user = getCurrentUser();
-    const dialog = document.getElementById("thd-account-dialog");
-    if (!dialog) return;
-
-    if (!user) {
-      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập tài khoản trước.");
-      return;
+        `
+        )
+        .join("");
     }
 
-    const nameEl = document.getElementById("account-dialog-name");
-    const idEl = document.getElementById("account-dialog-identity");
-    if (nameEl) nameEl.textContent = user.name;
-    if (idEl) idEl.textContent = user.identity;
-
-    renderOrdersInsideDialog();
-    dialog.style.display = "flex";
+    modal.style.display = "flex";
   }
 
-  function closeAccountDialog() {
-    const dialog = document.getElementById("thd-account-dialog");
-    if (dialog) dialog.style.display = "none";
+  function closeOrdersModal() {
+    const modal = document.getElementById("thd-orders-modal");
+    if (modal) modal.style.display = "none";
   }
 
   function openConfirmResetDialog() {
@@ -354,7 +341,7 @@
     const notice = document.getElementById("auth-notice-msg");
     if (!modal) return;
 
-    closeAccountDialog();
+    closeAccountPopover();
     closeConfirmResetDialog();
     resetPasswordVisibility();
     switchAuthTab(tab);
@@ -398,26 +385,45 @@
         return;
       }
 
-      if (e.target.closest("#btn-open-account-dialog")) {
-        openAccountDialog();
+      if (e.target.closest("#btn-user-popover-toggle")) {
+        const popover = document.getElementById("thd-account-popover");
+        const toggle = document.getElementById("btn-user-popover-toggle");
+        if (popover) {
+          const isOpen = popover.style.display === "block";
+          popover.style.display = isOpen ? "none" : "block";
+          if (toggle) toggle.setAttribute("aria-expanded", String(!isOpen));
+        }
+        return;
+      }
+
+      if (e.target.closest("#popover-btn-orders")) {
+        closeAccountPopover();
+        renderOrdersModal();
+        return;
+      }
+
+      if (e.target.closest("#popover-btn-reset")) {
+        closeAccountPopover();
+        openConfirmResetDialog();
+        return;
+      }
+
+      if (e.target.closest("#popover-btn-logout")) {
+        closeAccountPopover();
+        closeConfirmResetDialog();
+        setCurrentUser(null);
+        renderAuthNav();
+        if (window.location.pathname.includes("checkout.html")) {
+          window.location.href = "index.html";
+        }
         return;
       }
 
       if (
-        e.target.id === "close-account-dialog" ||
-        e.target.id === "thd-account-dialog"
+        e.target.id === "close-orders-modal" ||
+        e.target.id === "thd-orders-modal"
       ) {
-        closeAccountDialog();
-        return;
-      }
-
-      if (e.target.closest("#dialog-btn-orders")) {
-        renderOrdersInsideDialog();
-        return;
-      }
-
-      if (e.target.closest("#dialog-btn-reset")) {
-        openConfirmResetDialog();
+        closeOrdersModal();
         return;
       }
 
@@ -434,17 +440,6 @@
         return;
       }
 
-      if (e.target.closest("#dialog-btn-logout")) {
-        closeAccountDialog();
-        closeConfirmResetDialog();
-        setCurrentUser(null);
-        renderAuthNav();
-        if (window.location.pathname.includes("checkout.html")) {
-          window.location.href = "index.html";
-        }
-        return;
-      }
-
       if (e.target.closest("#open-login-btn")) {
         window.openAuthModal("login");
       } else if (e.target.closest("#open-register-btn")) {
@@ -457,10 +452,11 @@
       } else if (e.target.classList.contains("auth-tab")) {
         resetPasswordVisibility();
         switchAuthTab(e.target.dataset.tab);
+      } else if (!e.target.closest(".auth-popover-wrap")) {
+        closeAccountPopover();
       }
     });
 
-    // Xử lý Đăng ký
     const regForm = document.getElementById("thd-register-form");
     if (regForm) {
       regForm.addEventListener("submit", function (e) {
@@ -472,7 +468,7 @@
           .toLowerCase();
         const password = document.getElementById("reg-password").value;
         const confirmPassword = document.getElementById(
-          "reg-confirm-password",
+          "reg-confirm-password"
         ).value;
         const errEl = document.getElementById("reg-error");
 
@@ -506,7 +502,6 @@
       });
     }
 
-    // Xử lý Đăng nhập
     const loginForm = document.getElementById("thd-login-form");
     if (loginForm) {
       loginForm.addEventListener("submit", function (e) {
@@ -520,7 +515,7 @@
 
         const users = getUsers();
         const found = users.find(
-          (u) => u.identity === identity && u.password === password,
+          (u) => u.identity === identity && u.password === password
         );
 
         if (!found) {
@@ -617,11 +612,11 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!",
+            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!"
           );
         }
       },
-      true,
+      true
     );
 
     document.addEventListener(
@@ -638,7 +633,7 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
+            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!"
           );
           return;
         }
@@ -663,7 +658,7 @@
           recordOrderFromCheckout();
         }
       },
-      true,
+      true
     );
 
     if (
@@ -672,7 +667,7 @@
     ) {
       window.openAuthModal(
         "login",
-        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng.",
+        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng."
       );
     }
   }
