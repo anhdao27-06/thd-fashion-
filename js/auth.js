@@ -4,20 +4,9 @@
   const CURRENT_USER_KEY = "thd_current_user";
   const ORDERS_KEY = "thd_orders_history";
 
-  const EYE_OPEN_SVG = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-      <circle cx="12" cy="12" r="3"></circle>
-    </svg>
-  `;
+  const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
 
-  const EYE_OFF_SVG = `
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-      <line x1="1" y1="1" x2="23" y2="23"></line>
-    </svg>
-  `;
+  const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
 
   function getUsers() {
     try {
@@ -95,7 +84,6 @@
             </div>
             <p id="auth-notice-msg" class="auth-notice" style="display:none;"></p>
 
-            <!-- Form Đăng nhập -->
             <form id="thd-login-form" class="auth-form">
               <div class="form-group">
                 <label>Số điện thoại hoặc Email</label>
@@ -112,7 +100,6 @@
               <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Đăng nhập</button>
             </form>
 
-            <!-- Form Đăng ký -->
             <form id="thd-register-form" class="auth-form" style="display:none;">
               <div class="form-group">
                 <label>Họ và tên</label>
@@ -142,7 +129,6 @@
           </div>
         </div>
 
-        <!-- Hộp thoại Tài khoản (Lịch sử đơn hàng & Reset dữ liệu) -->
         <div id="thd-account-dialog" class="auth-modal-overlay" style="display:none;">
           <div class="auth-modal-card auth-account-card">
             <button type="button" class="auth-modal-close" id="close-account-dialog">&times;</button>
@@ -166,6 +152,20 @@
 
             <div class="account-dialog-footer">
               <button type="button" id="dialog-btn-logout" class="btn btn-outline" style="width:100%;">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="thd-confirm-dialog" class="auth-modal-overlay confirm-overlay" style="display:none;">
+          <div class="auth-modal-card confirm-card">
+            <div class="confirm-badge">XÁC NHẬN RESET DỮ LIỆU</div>
+            <h3 class="confirm-title">Xóa toàn bộ dữ liệu & đơn hàng?</h3>
+            <p class="confirm-desc">
+              Thao tác này sẽ xóa sạch lịch sử đơn hàng, giỏ hàng, mã giảm giá và các thông tin đặt hàng đang hiển thị trên trình duyệt.
+            </p>
+            <div class="confirm-btn-group">
+              <button type="button" id="cancel-reset-btn" class="confirm-btn-cancel">Để sau</button>
+              <button type="button" id="confirm-reset-btn" class="confirm-btn-ok">Xác nhận Reset</button>
             </div>
           </div>
         </div>
@@ -251,7 +251,7 @@
           <div class="order-item-meta">Địa chỉ: ${order.address}</div>
           <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
         </div>
-      `,
+      `
       )
       .join("");
   }
@@ -280,8 +280,17 @@
     if (dialog) dialog.style.display = "none";
   }
 
+  function openConfirmResetDialog() {
+    const confirmDialog = document.getElementById("thd-confirm-dialog");
+    if (confirmDialog) confirmDialog.style.display = "flex";
+  }
+
+  function closeConfirmResetDialog() {
+    const confirmDialog = document.getElementById("thd-confirm-dialog");
+    if (confirmDialog) confirmDialog.style.display = "none";
+  }
+
   function clearDisplayedOrderAndCartUI() {
-    // Xóa các key liên quan đơn hàng, giỏ hàng, thao tác đặt hàng và voucher
     Object.keys(localStorage).forEach((key) => {
       const lower = key.toLowerCase();
       if (
@@ -295,7 +304,6 @@
     });
     sessionStorage.clear();
 
-    // Reset các ô nhập liệu và phần tử hiển thị đơn hàng/giỏ hàng đang có trên trang
     const checkoutForm = document.getElementById("checkout-form");
     if (checkoutForm) checkoutForm.reset();
 
@@ -318,23 +326,10 @@
     document.querySelectorAll(".cart-badge").forEach((badge) => {
       badge.textContent = "0";
     });
-
-    const ordersPanel = document.getElementById("account-orders-panel");
-    if (ordersPanel) {
-      ordersPanel.innerHTML = `
-        <div style="text-align:center; padding: 20px 10px; color: #757575;">
-          <p>Đã reset toàn bộ dữ liệu và thao tác đặt hàng.</p>
-        </div>
-      `;
-    }
   }
 
-  function resetAllOrderData() {
-    const confirmed = window.confirm(
-      "Reset dữ liệu sẽ xóa toàn bộ đơn hàng, giỏ hàng, mã giảm giá và các thao tác đặt hàng đang hiển thị. Bạn có chắc muốn reset?",
-    );
-    if (!confirmed) return;
-
+  function executeResetAllData() {
+    closeConfirmResetDialog();
     clearDisplayedOrderAndCartUI();
     window.location.reload();
   }
@@ -345,6 +340,7 @@
     if (!modal) return;
 
     closeAccountDialog();
+    closeConfirmResetDialog();
     resetPasswordVisibility();
     switchAuthTab(tab);
     if (noticeText) {
@@ -406,12 +402,26 @@
       }
 
       if (e.target.closest("#dialog-btn-reset")) {
-        resetAllOrderData();
+        openConfirmResetDialog();
+        return;
+      }
+
+      if (
+        e.target.id === "cancel-reset-btn" ||
+        e.target.id === "thd-confirm-dialog"
+      ) {
+        closeConfirmResetDialog();
+        return;
+      }
+
+      if (e.target.closest("#confirm-reset-btn")) {
+        executeResetAllData();
         return;
       }
 
       if (e.target.closest("#dialog-btn-logout")) {
         closeAccountDialog();
+        closeConfirmResetDialog();
         setCurrentUser(null);
         renderAuthNav();
         if (window.location.pathname.includes("checkout.html")) {
@@ -435,7 +445,6 @@
       }
     });
 
-    // Xử lý Đăng ký
     const regForm = document.getElementById("thd-register-form");
     if (regForm) {
       regForm.addEventListener("submit", function (e) {
@@ -447,7 +456,7 @@
           .toLowerCase();
         const password = document.getElementById("reg-password").value;
         const confirmPassword = document.getElementById(
-          "reg-confirm-password",
+          "reg-confirm-password"
         ).value;
         const errEl = document.getElementById("reg-error");
 
@@ -481,7 +490,6 @@
       });
     }
 
-    // Xử lý Đăng nhập
     const loginForm = document.getElementById("thd-login-form");
     if (loginForm) {
       loginForm.addEventListener("submit", function (e) {
@@ -495,7 +503,7 @@
 
         const users = getUsers();
         const found = users.find(
-          (u) => u.identity === identity && u.password === password,
+          (u) => u.identity === identity && u.password === password
         );
 
         if (!found) {
@@ -592,11 +600,11 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!",
+            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!"
           );
         }
       },
-      true,
+      true
     );
 
     document.addEventListener(
@@ -613,7 +621,7 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
+            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!"
           );
           return;
         }
@@ -638,7 +646,7 @@
           recordOrderFromCheckout();
         }
       },
-      true,
+      true
     );
 
     if (
@@ -647,7 +655,7 @@
     ) {
       window.openAuthModal(
         "login",
-        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng.",
+        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng."
       );
     }
   }
