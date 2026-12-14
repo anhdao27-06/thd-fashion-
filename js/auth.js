@@ -169,6 +169,21 @@
             </div>
           </div>
         </div>
+
+        <!-- Hộp thoại xác nhận Reset dữ liệu chuyên nghiệp -->
+        <div id="thd-confirm-dialog" class="auth-modal-overlay confirm-overlay" style="display:none;">
+          <div class="auth-modal-card confirm-card">
+            <div class="confirm-badge">XÁC NHẬN RESET DỮ LIỆU</div>
+            <h3 class="confirm-title">Xóa toàn bộ dữ liệu & đơn hàng?</h3>
+            <p class="confirm-desc">
+              Thao tác này sẽ xóa sạch lịch sử đơn hàng, giỏ hàng, mã giảm giá và các thông tin đặt hàng đang hiển thị trên trình duyệt.
+            </p>
+            <div class="confirm-btn-group">
+              <button type="button" id="cancel-reset-btn" class="confirm-btn-cancel">Để sau</button>
+              <button type="button" id="confirm-reset-btn" class="confirm-btn-ok">Xác nhận Reset</button>
+            </div>
+          </div>
+        </div>
       `;
       document.body.insertAdjacentHTML("beforeend", modalHTML);
     }
@@ -280,8 +295,17 @@
     if (dialog) dialog.style.display = "none";
   }
 
+  function openConfirmResetDialog() {
+    const confirmDialog = document.getElementById("thd-confirm-dialog");
+    if (confirmDialog) confirmDialog.style.display = "flex";
+  }
+
+  function closeConfirmResetDialog() {
+    const confirmDialog = document.getElementById("thd-confirm-dialog");
+    if (confirmDialog) confirmDialog.style.display = "none";
+  }
+
   function clearDisplayedOrderAndCartUI() {
-    // Xóa các key liên quan đơn hàng, giỏ hàng, thao tác đặt hàng và voucher
     Object.keys(localStorage).forEach((key) => {
       const lower = key.toLowerCase();
       if (
@@ -295,7 +319,6 @@
     });
     sessionStorage.clear();
 
-    // Reset các ô nhập liệu và phần tử hiển thị đơn hàng/giỏ hàng đang có trên trang
     const checkoutForm = document.getElementById("checkout-form");
     if (checkoutForm) checkoutForm.reset();
 
@@ -318,23 +341,10 @@
     document.querySelectorAll(".cart-badge").forEach((badge) => {
       badge.textContent = "0";
     });
-
-    const ordersPanel = document.getElementById("account-orders-panel");
-    if (ordersPanel) {
-      ordersPanel.innerHTML = `
-        <div style="text-align:center; padding: 20px 10px; color: #757575;">
-          <p>Đã reset toàn bộ dữ liệu và thao tác đặt hàng.</p>
-        </div>
-      `;
-    }
   }
 
-  function resetAllOrderData() {
-    const confirmed = window.confirm(
-      "Reset dữ liệu sẽ xóa toàn bộ đơn hàng, giỏ hàng, mã giảm giá và các thao tác đặt hàng đang hiển thị. Bạn có chắc muốn reset?",
-    );
-    if (!confirmed) return;
-
+  function executeResetAllData() {
+    closeConfirmResetDialog();
     clearDisplayedOrderAndCartUI();
     window.location.reload();
   }
@@ -345,6 +355,7 @@
     if (!modal) return;
 
     closeAccountDialog();
+    closeConfirmResetDialog();
     resetPasswordVisibility();
     switchAuthTab(tab);
     if (noticeText) {
@@ -406,12 +417,26 @@
       }
 
       if (e.target.closest("#dialog-btn-reset")) {
-        resetAllOrderData();
+        openConfirmResetDialog();
+        return;
+      }
+
+      if (
+        e.target.id === "cancel-reset-btn" ||
+        e.target.id === "thd-confirm-dialog"
+      ) {
+        closeConfirmResetDialog();
+        return;
+      }
+
+      if (e.target.closest("#confirm-reset-btn")) {
+        executeResetAllData();
         return;
       }
 
       if (e.target.closest("#dialog-btn-logout")) {
         closeAccountDialog();
+        closeConfirmResetDialog();
         setCurrentUser(null);
         renderAuthNav();
         if (window.location.pathname.includes("checkout.html")) {
