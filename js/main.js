@@ -3,6 +3,25 @@ function formatMoney(amount) {
   return amount.toLocaleString("vi-VN") + "đ";
 }
 
+const VAT_RATE = 0.08;
+
+function calculateOrderTotals(subtotal, discountAmount) {
+  const safeSubtotal = Math.max(0, Number(subtotal) || 0);
+  const safeDiscount = Math.min(
+    Math.max(0, Number(discountAmount) || 0),
+    safeSubtotal,
+  );
+  const afterDiscount = safeSubtotal - safeDiscount;
+  const vatAmount = Math.round(afterDiscount * VAT_RATE);
+  const total = afterDiscount + vatAmount;
+  return {
+    subtotal: safeSubtotal,
+    discount: safeDiscount,
+    vat: vatAmount,
+    total,
+  };
+}
+
 // Hiển thị thông báo Toast chuyên nghiệp
 function showToast(title, message, showCartLink = true, isSuccess = true) {
   let container = document.querySelector(".toast-container");
@@ -366,33 +385,39 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .join("");
 
-      // Tính tiền & Voucher
-      const subtotal = cart.reduce(
+      // Tính tiền, Voucher & Thuế GTGT (8%)
+      const rawSubtotal = cart.reduce(
         (sum, item) => sum + item.price * item.qty,
         0,
       );
-      let discountAmount = 0;
+      let rawDiscount = 0;
 
       const voucherStatus = document.getElementById("voucher-status");
       if (appliedVoucher && VOUCHERS[appliedVoucher]) {
         const v = VOUCHERS[appliedVoucher];
-        discountAmount =
+        rawDiscount =
           v.type === "percent"
-            ? Math.round((subtotal * v.value) / 100)
+            ? Math.round((rawSubtotal * v.value) / 100)
             : v.value;
-        discountAmount = Math.min(discountAmount, subtotal);
-        voucherStatus.innerHTML = `<span style="color:green;">✔ Đã áp dụng mã <b>${appliedVoucher}</b> (${v.desc}): -${formatMoney(discountAmount)}</span>`;
+        rawDiscount = Math.min(rawDiscount, rawSubtotal);
+        voucherStatus.innerHTML = `<span style="color:green;">✔ Đã áp dụng mã <b>${appliedVoucher}</b> (${v.desc}): -${formatMoney(rawDiscount)}</span>`;
       } else {
         voucherStatus.innerHTML = "";
       }
 
-      const finalTotal = subtotal - discountAmount;
+      const { subtotal, discount, vat, total } = calculateOrderTotals(
+        rawSubtotal,
+        rawDiscount,
+      );
       document.getElementById("cart-subtotal").textContent =
         formatMoney(subtotal);
       document.getElementById("cart-discount").textContent =
-        "-" + formatMoney(discountAmount);
-      document.getElementById("cart-total").textContent =
-        formatMoney(finalTotal);
+        "-" + formatMoney(discount);
+      const cartVatEl = document.getElementById("cart-vat");
+      if (cartVatEl) {
+        cartVatEl.textContent = formatMoney(vat);
+      }
+      document.getElementById("cart-total").textContent = formatMoney(total);
     }
 
     window.updateVariant = (idx, field, val) => {
@@ -452,15 +477,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const cart = getCart();
     const appliedVoucher =
       JSON.parse(localStorage.getItem("applied_voucher")) || null;
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    let discount = 0;
+    const rawSubtotal = cart.reduce(
+      (sum, item) => sum + item.price * item.qty,
+      0,
+    );
+    let rawDiscount = 0;
     if (appliedVoucher && VOUCHERS[appliedVoucher]) {
       const v = VOUCHERS[appliedVoucher];
-      discount =
-        v.type === "percent" ? Math.round((subtotal * v.value) / 100) : v.value;
-      discount = Math.min(discount, subtotal);
+      rawDiscount =
+        v.type === "percent"
+          ? Math.round((rawSubtotal * v.value) / 100)
+          : v.value;
+      rawDiscount = Math.min(rawDiscount, rawSubtotal);
     }
-    const total = subtotal - discount;
+    const { discount, vat, total } = calculateOrderTotals(
+      rawSubtotal,
+      rawDiscount,
+    );
 
     document.getElementById("order-summary-list").innerHTML = cart.length
       ? cart
@@ -477,6 +510,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("checkout-discount").textContent =
       "-" + formatMoney(discount);
+    const checkoutVatEl = document.getElementById("checkout-vat");
+    if (checkoutVatEl) {
+      checkoutVatEl.textContent = formatMoney(vat);
+    }
     document.getElementById("checkout-total").textContent = formatMoney(total);
 
     const paymentSelect = document.getElementById("payment-method");
