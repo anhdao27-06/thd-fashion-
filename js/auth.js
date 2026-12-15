@@ -4,6 +4,9 @@
   const CURRENT_USER_KEY = "thd_current_user";
   const ORDERS_KEY = "thd_orders_history";
 
+  const ORDER_STATUSES = ["Đã đặt", "Chờ lấy hàng", "Đang giao", "Đã giao"];
+  let activeOrderFilter = "ALL";
+
   const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
 
   const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
@@ -13,6 +16,14 @@
   const ICON_RESET = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>`;
 
   const ICON_LOGOUT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`;
+
+  const STATUS_ICON_PLACED = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"></path><path d="M7 5V3h9v2"></path></svg>`;
+
+  const STATUS_ICON_PACKING = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+
+  const STATUS_ICON_SHIPPING = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`;
+
+  const STATUS_ICON_DELIVERED = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="12 7.5 13.4 10.3 16.5 10.8 14.2 13 14.8 16.1 12 14.6 9.2 16.1 9.8 13 7.5 10.8 10.6 10.3 12 7.5"></polygon></svg>`;
 
   function getUsers() {
     try {
@@ -69,6 +80,34 @@
     const cleaned = (phone || "").replace(/[\s.-]/g, "");
     return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned);
   }
+
+  function normalizeOrderStatus(status) {
+    if (ORDER_STATUSES.includes(status)) return status;
+    return "Đã đặt";
+  }
+
+  function getNextOrderStatus(currentStatus) {
+    const normalized = normalizeOrderStatus(currentStatus);
+    const idx = ORDER_STATUSES.indexOf(normalized);
+    if (idx === -1 || idx >= ORDER_STATUSES.length - 1) {
+      return ORDER_STATUSES[0];
+    }
+    return ORDER_STATUSES[idx + 1];
+  }
+
+  window.cycleOrderStatus = function (orderCode) {
+    const orders = getOrders();
+    const target = orders.find((o) => o.code === orderCode);
+    if (!target) return;
+    target.status = getNextOrderStatus(target.status);
+    saveOrders(orders);
+    renderOrdersModal();
+  };
+
+  window.filterOrdersByStatus = function (status) {
+    activeOrderFilter = status;
+    renderOrdersModal();
+  };
 
   function initAuthUI() {
     const navLinks = document.querySelector(".nav-links");
@@ -138,7 +177,7 @@
         <div id="thd-orders-modal" class="auth-modal-overlay" style="display:none;">
           <div class="auth-modal-card auth-orders-card">
             <button type="button" class="auth-modal-close" id="close-orders-modal">&times;</button>
-            <h3 style="color: var(--primary); margin-bottom: 14px;">Lịch sử đơn hàng</h3>
+            <h3 style="color: var(--primary); margin-bottom: 12px;">Lịch sử đơn hàng</h3>
             <div id="thd-orders-list" class="orders-list-box"></div>
           </div>
         </div>
@@ -240,40 +279,110 @@
     if (!listEl || !modal) return;
 
     if (!user) {
-      window.openAuthModal("login", "⚠️ Vui lòng đăng nhập để xem lịch sử đơn hàng.");
+      window.openAuthModal(
+        "login",
+        "⚠️ Vui lòng đăng nhập để xem lịch sử đơn hàng.",
+      );
       return;
     }
 
-    const userOrders = getOrders().filter((o) => o.ownerIdentity === user.identity);
+    const userOrders = getOrders().filter(
+      (o) => o.ownerIdentity === user.identity,
+    );
+    const countByStatus = (st) =>
+      userOrders.filter((o) => normalizeOrderStatus(o.status) === st).length;
 
-    if (userOrders.length === 0) {
-      listEl.innerHTML = `
-        <div style="text-align:center; padding: 20px 10px; color: #757575;">
-          <p style="margin-bottom: 12px;">Chưa có đơn hàng nào được ghi nhận.</p>
-          <a href="collection.html" class="btn btn-primary">Đi mua sắm</a>
+    const filteredOrders =
+      activeOrderFilter === "ALL"
+        ? userOrders
+        : userOrders.filter(
+            (o) => normalizeOrderStatus(o.status) === activeOrderFilter,
+          );
+
+    const statusBarHTML = `
+      <div class="order-status-bar">
+        <div class="order-status-bar-top">
+          <span class="order-status-heading">Đơn mua</span>
+          <button type="button" class="order-status-all-btn ${activeOrderFilter === "ALL" ? "active" : ""}" onclick="filterOrdersByStatus('ALL')">
+            Xem lịch sử mua hàng (${userOrders.length}) &gt;
+          </button>
         </div>
-      `;
-    } else {
-      listEl.innerHTML = userOrders
-        .slice()
-        .reverse()
-        .map(
-          (order) => `
-          <div class="order-history-item">
-            <div class="order-item-top">
-              <b>Mã đơn: ${order.code}</b>
-              <span class="order-status-badge">${order.status || "Đã đặt"}</span>
-            </div>
-            <div class="order-item-meta">Thời gian: ${order.createdAt} • PT: ${order.paymentMethod || "COD"}</div>
-            <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
-            <div class="order-item-meta">Địa chỉ: ${order.address}</div>
-            <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
+        <div class="order-status-grid">
+          <button type="button" class="order-status-tile ${activeOrderFilter === "Đã đặt" ? "active" : ""}" onclick="filterOrdersByStatus('Đã đặt')">
+            <span class="order-status-icon-wrap">
+              ${STATUS_ICON_PLACED}
+              ${countByStatus("Đã đặt") > 0 ? `<span class="order-tile-badge">${countByStatus("Đã đặt")}</span>` : ""}
+            </span>
+            <span class="order-status-label">Đã đặt</span>
+          </button>
+          <button type="button" class="order-status-tile ${activeOrderFilter === "Chờ lấy hàng" ? "active" : ""}" onclick="filterOrdersByStatus('Chờ lấy hàng')">
+            <span class="order-status-icon-wrap">
+              ${STATUS_ICON_PACKING}
+              ${countByStatus("Chờ lấy hàng") > 0 ? `<span class="order-tile-badge">${countByStatus("Chờ lấy hàng")}</span>` : ""}
+            </span>
+            <span class="order-status-label">Chờ lấy hàng</span>
+          </button>
+          <button type="button" class="order-status-tile ${activeOrderFilter === "Đang giao" ? "active" : ""}" onclick="filterOrdersByStatus('Đang giao')">
+            <span class="order-status-icon-wrap">
+              ${STATUS_ICON_SHIPPING}
+              ${countByStatus("Đang giao") > 0 ? `<span class="order-tile-badge">${countByStatus("Đang giao")}</span>` : ""}
+            </span>
+            <span class="order-status-label">Đang giao</span>
+          </button>
+          <button type="button" class="order-status-tile ${activeOrderFilter === "Đã giao" ? "active" : ""}" onclick="filterOrdersByStatus('Đã giao')">
+            <span class="order-status-icon-wrap">
+              ${STATUS_ICON_DELIVERED}
+              ${countByStatus("Đã giao") > 0 ? `<span class="order-tile-badge">${countByStatus("Đã giao")}</span>` : ""}
+            </span>
+            <span class="order-status-label">Đã giao</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const ordersListHTML =
+      filteredOrders.length === 0
+        ? `
+          <div style="text-align:center; padding: 20px 10px; color: #757575;">
+            <p style="margin-bottom: 12px;">
+              ${
+                activeOrderFilter === "ALL"
+                  ? "Chưa có đơn hàng nào được ghi nhận."
+                  : `Chưa có đơn hàng nào ở mục "${activeOrderFilter}".`
+              }
+            </p>
+            <a href="collection.html" class="btn btn-primary">Đi mua sắm</a>
           </div>
         `
-        )
-        .join("");
-    }
+        : filteredOrders
+            .slice()
+            .reverse()
+            .map((order) => {
+              const statusText = normalizeOrderStatus(order.status);
+              const statusClass =
+                statusText === "Đã giao"
+                  ? "status-done"
+                  : statusText === "Đang giao"
+                    ? "status-shipping"
+                    : "status-pending";
+              return `
+                <div class="order-history-item">
+                  <div class="order-item-top">
+                    <b>Mã đơn: ${order.code}</b>
+                    <button type="button" class="order-status-badge ${statusClass}" onclick="cycleOrderStatus('${order.code}')" title="Bấm để đổi trạng thái đơn hàng">
+                      ${statusText} ↻
+                    </button>
+                  </div>
+                  <div class="order-item-meta">Thời gian: ${order.createdAt} • PT: ${order.paymentMethod || "COD"}</div>
+                  <div class="order-item-meta">Người nhận: ${order.customerName} — ${order.phone}</div>
+                  <div class="order-item-meta">Địa chỉ: ${order.address}</div>
+                  <div class="order-item-total">Tổng tiền: <b>${formatVND(order.total)}</b></div>
+                </div>
+              `;
+            })
+            .join("");
 
+    listEl.innerHTML = statusBarHTML + ordersListHTML;
     modal.style.display = "flex";
   }
 
@@ -318,6 +427,9 @@
 
     const checkoutDiscount = document.getElementById("checkout-discount");
     if (checkoutDiscount) checkoutDiscount.textContent = "-0đ";
+
+    const checkoutVat = document.getElementById("checkout-vat");
+    if (checkoutVat) checkoutVat.textContent = "0đ";
 
     const checkoutTotal = document.getElementById("checkout-total");
     if (checkoutTotal) checkoutTotal.textContent = "0đ";
@@ -398,6 +510,7 @@
 
       if (e.target.closest("#popover-btn-orders")) {
         closeAccountPopover();
+        activeOrderFilter = "ALL";
         renderOrdersModal();
         return;
       }
@@ -468,7 +581,7 @@
           .toLowerCase();
         const password = document.getElementById("reg-password").value;
         const confirmPassword = document.getElementById(
-          "reg-confirm-password"
+          "reg-confirm-password",
         ).value;
         const errEl = document.getElementById("reg-error");
 
@@ -515,7 +628,7 @@
 
         const users = getUsers();
         const found = users.find(
-          (u) => u.identity === identity && u.password === password
+          (u) => u.identity === identity && u.password === password,
         );
 
         if (!found) {
@@ -578,7 +691,7 @@
       address,
       paymentMethod,
       total,
-      status: "Đã tạo đơn",
+      status: "Đã đặt",
       createdAt: new Date().toLocaleString("vi-VN"),
     };
 
@@ -612,11 +725,11 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!"
+            "⚠️ Bạn cần đăng nhập hoặc đăng ký tài khoản để mua hàng!",
           );
         }
       },
-      true
+      true,
     );
 
     document.addEventListener(
@@ -633,7 +746,7 @@
           e.stopImmediatePropagation();
           window.openAuthModal(
             "login",
-            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!"
+            "⚠️ Vui lòng đăng nhập tài khoản trước khi đặt hàng!",
           );
           return;
         }
@@ -658,7 +771,7 @@
           recordOrderFromCheckout();
         }
       },
-      true
+      true,
     );
 
     if (
@@ -667,7 +780,7 @@
     ) {
       window.openAuthModal(
         "login",
-        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng."
+        "⚠️ Bạn chưa đăng nhập! Hãy đăng nhập hoặc đăng ký để tiếp tục đặt hàng.",
       );
     }
   }
