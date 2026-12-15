@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sơ Đồ Cây Website (Sitemap) - THĐ FASHION</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .sitemap-banner {
+        background: linear-gradient(
+          90deg,
+          #7f0000 0%,
+          #c80e1b 55%,
+          #ee4d2d 100%
+        );
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 24px 30px;
+        margin: 20px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        box-shadow: 0 6px 18px rgba(238, 77, 45, 0.2);
+      }
+
+      .sitemap-banner h1 {
+        font-size: 24px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+
+      .sitemap-banner p {
+        font-size: 13.5px;
+        opacity: 0.92;
+        margin-top: 4px;
+      }
+
+      .tree-panel {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 26px 20px 34px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .tree-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #efefef;
+      }
+
+      .tree-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 12.5px;
+        color: #555555;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+
+      .tree-scroll-wrap {
+        overflow-x: auto;
+        padding-bottom: 14px;
+      }
+
+      /* --- SƠ ĐỒ CÂY PHÂN CẤP --- */
+      .org-tree {
+        min-width: 1120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .org-root-box {
+        background: linear-gradient(135deg, #ee4d2d, #c80e1b);
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        box-shadow: 0 8px 22px rgba(238, 77, 45, 0.28);
+        border-radius: 10px;
+        padding: 14px 26px;
+        text-align: center;
+        min-width: 280px;
+      }
+
+      .org-root-title {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+      }
+
+      .org-root-sub {
+        font-size: 12px;
+        opacity: 0.92;
+        margin-top: 3px;
+      }
+
+      .org-v-line {
+        width: 2px;
+        height: 28px;
+        background: #cbd5e1;
+      }
+
+      .org-level1-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        padding-top: 24px;
+      }
+
+      /* Đường ngang nối các nhánh cấp 1 */
+      .org-level1-row::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #cbd5e1;
+      }
+
+      .org-branch {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Đường dọc nối từ thanh ngang xuống từng nhánh cấp 1 */
+      .org-branch::before {
+        content: "";
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        width: 2px;
+        height: 24px;
+        background: #cbd5e1;
+        transform: translateX(-50%);
+      }
+
+      .org-node-l1 {
+        width: 100%;
+        background: #fff7f4;
+        border: 1.5px solid #ee4d2d;
+        border-radius: 8px;
+        padding: 11px 12px;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(238, 77, 45, 0.08);
+      }
+
+      .org-node-l1.account-node {
+        background: #fffbeb;
+        border-color: #d97706;
+      }
+
+      .org-node-name {
+        font-size: 14px;
+        font-weight: 800;
+        color: #1f2937;
+      }
+
+      .org-node-file {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #ee4d2d;
+        background: #ffffff;
+        border: 1px solid #ffd2c4;
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
+
+      .org-node-l1.account-node .org-node-file {
+        color: #b45309;
+        border-color: #fde68a;
+      }
+
+      .org-node-link {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ee4d2d;
+      }
+
+      .org-node-link:hover {
+        text-decoration: underline;
+      }
+
+      .org-sub-line {
+        width: 2px;
+        height: 18px;
+        background: #cbd5e1;
+      }
+
+      /* Nhánh cấp 2 dạng cây dọc có đường dẫn trái */
+      .org-children-tree {
+        width: 100%;
+        border-left: 2px solid #cbd5e1;
+        margin-left: 14px;
+        padding-left: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .org-child-item {
+        position: relative;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 7px;
+        padding: 8px 10px;
+        font-size: 12px;
+        color: #374151;
+        text-align: left;
+        line-height: 1.38;
+      }
+
+      .org-child-item::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 15px;
+        width: 12px;
+        height: 2px;
+        background: #cbd5e1;
+      }
+
+      .org-child-item strong {
+        display: block;
+        color: #111827;
+        font-size: 12.2px;
+        margin-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container navbar">
+        <a
+          href="index.html"
+          class="logo"
+          style="display: inline-flex; align-items: center; gap: 8px"
+        >
+          <img
+            src="images/logo-thd-fashion.jpg"
+            alt="THĐ FASHION"
+            style="
+              height: 36px;
+              width: auto;
+              object-fit: contain;
+              display: block;
+            "
+          />
+          <span>THĐ FASHION</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="collection.html">Bộ sưu tập</a></li>
+          <li><a href="product-detail.html?id=1">Chi tiết sản phẩm</a></li>
+          <li>
+            <a href="cart.html">Giỏ hàng <span class="cart-badge">0</span></a>
+          </li>
+          <li><a href="checkout.html">Đặt hàng</a></li>
+          <li><a href="sitemap.html" class="active">Sitemap</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="sitemap-banner">
+        <div>
+          <h1>SƠ ĐỒ CÂY PHÂN CẤP WEBSITE (SITEMAP)</h1>
+          <p>
+            Cấu trúc điều hướng từ trang gốc đến các trang chức năng, giỏ hàng,
+            đặt hàng và quản lý tài khoản THĐ FASHION
+          </p>
+        </div>
+        <a
+          href="index.html"
+          class="btn"
+          style="background: #ffd424; color: #7f0000"
+          >← Về Trang Chủ</a
+        >
+      </section>
+
+      <div class="tree-panel">
+        <div class="tree-toolbar">
+          <div class="tree-legend">
+            <span class="legend-item">
+              <span class="legend-dot" style="background: #ee4d2d"></span>
+              Trang gốc / Trang bán hàng
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" style="background: #d97706"></span>
+              Tài khoản & Trạng thái đơn
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot" style="background: #cbd5e1"></span>
+              Đường liên kết phân cấp
+            </span>
+          </div>
+          <span style="font-size: 12px; color: #757575">
+            Mẹo: Trên màn hình nhỏ có thể vuốt ngang sơ đồ để xem đủ 5 nhánh.
+          </span>
+        </div>
+
+        <div class="tree-scroll-wrap">
+          <div class="org-tree">
+            <!-- GỐC CÂY -->
+            <a href="index.html" class="org-root-box">
+              <div class="org-root-title">THĐ FASHION — TRANG CHỦ</div>
+              <div class="org-root-sub">index.html • Điểm điều hướng chính</div>
+            </a>
+
+            <div class="org-v-line"></div>
+
+            <!-- 5 NHÁNH CẤP 1 -->
+            <div class="org-level1-row">
+              <!-- Nhánh 1 -->
+              <div class="org-branch">
+                <div class="org-node-l1">
+                  <div class="org-node-name">Bộ Sưu Tập</div>
+                  <span class="org-node-file">collection.html</span>
+                  <div>
+                    <a href="collection.html" class="org-node-link"
+                      >Mở trang →</a
+                    >
+                  </div>
+                </div>
+                <div class="org-sub-line"></div>
+                <div class="org-children-tree">
+                  <div class="org-child-item">
+                    <strong>Tìm kiếm & Lọc</strong>
+                    Tên sản phẩm, Đối tượng (Nam/Nữ), Size, Màu sắc
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Sắp xếp</strong>
+                    Liên quan, Bán chạy/Đánh giá, Giá tăng/giảm
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Danh sách sản phẩm</strong>
+                    Lưới sản phẩm mở sang trang Chi tiết
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nhánh 2 -->
+              <div class="org-branch">
+                <div class="org-node-l1">
+                  <div class="org-node-name">Chi Tiết Sản Phẩm</div>
+                  <span class="org-node-file">product-detail.html</span>
+                  <div>
+                    <a href="product-detail.html?id=1" class="org-node-link"
+                      >Mở trang →</a
+                    >
+                  </div>
+                </div>
+                <div class="org-sub-line"></div>
+                <div class="org-children-tree">
+                  <div class="org-child-item">
+                    <strong>Thông tin & Giá</strong>
+                    Ảnh, giá gốc/giảm, đánh giá, số lượng đã bán
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Tùy chọn mua</strong>
+                    Màu sắc, Size, Số lượng (tối đa 50/món)
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Thao tác giỏ</strong>
+                    Thêm vào giỏ hàng / Mua ngay
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nhánh 3 -->
+              <div class="org-branch">
+                <div class="org-node-l1">
+                  <div class="org-node-name">Giỏ Hàng</div>
+                  <span class="org-node-file">cart.html</span>
+                  <div>
+                    <a href="cart.html" class="org-node-link">Mở trang →</a>
+                  </div>
+                </div>
+                <div class="org-sub-line"></div>
+                <div class="org-children-tree">
+                  <div class="org-child-item">
+                    <strong>Quản lý món hàng</strong>
+                    Đổi màu/size, tăng giảm số lượng, xóa món
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Mã giảm giá</strong>
+                    SALE10, GIAM20K, SINHVIEN, WELCOME10
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Tổng kết tiền</strong>
+                    Tạm tính, giảm giá, Thuế GTGT (8%), Tổng tiền
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nhánh 4 -->
+              <div class="org-branch">
+                <div class="org-node-l1">
+                  <div class="org-node-name">Đặt Hàng</div>
+                  <span class="org-node-file">checkout.html</span>
+                  <div>
+                    <a href="checkout.html" class="org-node-link">Mở trang →</a>
+                  </div>
+                </div>
+                <div class="org-sub-line"></div>
+                <div class="org-children-tree">
+                  <div class="org-child-item">
+                    <strong>Thông tin nhận hàng</strong>
+                    Họ tên, SĐT Việt Nam, Địa chỉ, Ghi chú
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Thanh toán</strong>
+                    COD hoặc Chuyển khoản / Mã QR mô phỏng
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Xác nhận đơn</strong>
+                    Tóm tắt đơn, VAT (8%), lưu lịch sử đơn
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nhánh 5 -->
+              <div class="org-branch">
+                <div class="org-node-l1 account-node">
+                  <div class="org-node-name">Tài Khoản & Đơn Mua</div>
+                  <span class="org-node-file">js/auth.js</span>
+                  <div>
+                    <a href="index.html" class="org-node-link"
+                      >Trên thanh menu →</a
+                    >
+                  </div>
+                </div>
+                <div class="org-sub-line"></div>
+                <div class="org-children-tree">
+                  <div class="org-child-item">
+                    <strong>Đăng nhập / Đăng ký</strong>
+                    Ẩn/hiện mật khẩu, xác nhận mật khẩu
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Lịch sử đơn hàng</strong>
+                    Đã đặt • Chờ lấy hàng • Đang giao • Đã giao
+                  </div>
+                  <div class="org-child-item">
+                    <strong>Reset & Đăng xuất</strong>
+                    Xác nhận reset dữ liệu, thoát tài khoản
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-brand">THĐ FASHION</div>
+        <div class="footer-info">
+          <p>Thời trang dành cho phong cách của bạn.</p>
+          <p>Hotline: 0981104361</p>
+          <p>Email: Thdfashion@gmail.com</p>
+          <p style="margin-top: 8px">
+            <a href="sitemap.html" style="color: #ffd424; font-weight: 600"
+              >Sơ đồ trang web (Sitemap)</a
+            >
+          </p>
+        </div>
+        <p class="footer-copy">© 2026 THĐ FASHION</p>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
