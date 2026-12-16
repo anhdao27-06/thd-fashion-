@@ -81,6 +81,38 @@
     return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(cleaned);
   }
 
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((email || "").trim());
+  }
+
+  function isValidIdentity(identity) {
+    const val = (identity || "").trim();
+    if (!val) return false;
+    if (val.includes("@")) {
+      return isValidEmail(val);
+    }
+    return isValidVietnamesePhone(val);
+  }
+
+  function bindIdentityInputFilter() {
+    ["reg-identity", "login-identity"].forEach((id) => {
+      const inputEl = document.getElementById(id);
+      if (!inputEl) return;
+
+      inputEl.addEventListener("input", function () {
+        const trimmedStart = this.value.replace(/^\s+/, "");
+        if (/^[+\d]/.test(trimmedStart)) {
+          this.value = trimmedStart.replace(/(?!^\+)[^\d]/g, "");
+        }
+        const errId = id === "reg-identity" ? "reg-error" : "login-error";
+        const errEl = document.getElementById(errId);
+        if (errEl && isValidIdentity(this.value)) {
+          errEl.textContent = "";
+        }
+      });
+    });
+  }
+
   function normalizeOrderStatus(status) {
     if (ORDER_STATUSES.includes(status)) return status;
     return "Đã đặt";
@@ -589,6 +621,11 @@
           errEl.textContent = "Vui lòng nhập họ tên hợp lệ.";
           return;
         }
+        if (!isValidIdentity(identity)) {
+          errEl.textContent =
+            "Vui lòng nhập SĐT hợp lệ (10 số bắt đầu bằng 0 hoặc +84) hoặc Email hợp lệ!";
+          return;
+        }
         if (password.length < 6) {
           errEl.textContent = "Mật khẩu phải có ít nhất 6 ký tự.";
           return;
@@ -625,6 +662,11 @@
           .toLowerCase();
         const password = document.getElementById("login-password").value;
         const errEl = document.getElementById("login-error");
+
+        if (!isValidIdentity(identity)) {
+          errEl.textContent = "Vui lòng nhập SĐT hoặc Email hợp lệ!";
+          return;
+        }
 
         const users = getUsers();
         const found = users.find(
@@ -788,6 +830,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initAuthUI();
     bindPhoneInputFilter();
+    bindIdentityInputFilter();
     protectPurchaseActions();
     autoFillCheckoutInfo();
   });
